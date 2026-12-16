@@ -38,6 +38,10 @@ jobs:
   deploy:
     needs: [build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/download-artifact@v4
@@ -45,9 +49,10 @@ jobs:
           name: html
           path: html_build
       - name: Upload documentation
-        uses: lsst-sqre/ltd-upload@v1
+        uses: lsst-sqre/docverse-upload@v2
         with:
+          org: rubin
           project: "ts-tma"
           dir: "html_build"
-          username: ${{ secrets.ltd_username }}
-          password: ${{ secrets.ltd_password }}
+          github-token: ${{ github.token }}
+          comment-on-pr: "true"
